@@ -13,3 +13,8 @@ spring:
 server:
   servlet:
     context-path: /v1
+
+llm:
+  api:
+    url: ${OLLAMA_URL}
+  model: ${MODEL}

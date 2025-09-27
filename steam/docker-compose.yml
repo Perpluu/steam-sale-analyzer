@@ -11,6 +11,8 @@ services:
       - pgdata:/var/lib/postgres/data
     env_file:
       - .env
+    networks:
+      - analyzer_Network
 
   analyzer_backend:
     build: ./
@@ -24,6 +26,23 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     env_file:
       - .env
+    networks:
+      - analyzer_Network
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: analyzer_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - analyzer_Network
 
 volumes:
   pgdata: {}
+  ollama_data: {}
+
+networks:
+  analyzer_Network:
+    driver: bridge

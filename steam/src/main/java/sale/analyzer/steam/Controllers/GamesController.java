@@ -2,6 +2,7 @@ package sale.analyzer.steam.Controllers;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,8 +36,8 @@ public class GamesController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Games> getGameById(@PathVariable Long id){
-        Games game = gameService.getGameById(id);
+    public ResponseEntity<Optional<Games>> getGameById(@PathVariable Long id){
+        Optional<Games> game = gameService.getGameById(id);
         if(game != null){
             return ResponseEntity.ok(game);
         } else {

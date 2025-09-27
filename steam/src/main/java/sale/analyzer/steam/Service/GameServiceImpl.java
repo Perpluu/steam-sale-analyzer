@@ -1,11 +1,13 @@
 package sale.analyzer.steam.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import jakarta.transaction.Transactional;
 import sale.analyzer.steam.DTO.GameDTO;
 import sale.analyzer.steam.Model.Games;
 import sale.analyzer.steam.Repository.GameRepository;
@@ -40,8 +42,8 @@ public class GameServiceImpl implements GameService{
     }
 
     @Override
-    public Games getGameById(Long id){
-        return gameRepository.findById(id).orElseThrow();
+    public Optional<Games> getGameById(Long id){
+        return gameRepository.findById(id);
     }
 
     @Override
@@ -50,12 +52,29 @@ public class GameServiceImpl implements GameService{
     }
 
     @Override
-    public List<Games> addGames(List<Games> games){
+    @Transactional
+    public List<Games> addGames(List<Games> games) {
         if(games == null || games.isEmpty()){
             throw new IllegalArgumentException("List cannot be empty");
         }
 
         validateGames(games);
+
+        for (Games game : games) {
+            Optional<Games> existingGame = gameRepository.findByNameContainingIgnoreCase(game.getName())
+                .stream().findFirst();
+            
+            if (existingGame.isPresent()) {
+                Games existing = existingGame.get();
+                existing.setRating(game.getRating());
+                existing.setReviewsCount(game.getReviewsCount());
+                existing.setDiscountPerc(game.getDiscountPerc());
+                existing.setPrice(game.getPrice());
+                existing.setOriginalPrice(game.getOriginalPrice());
+                existing.setPlatforms(game.getPlatforms());
+                existing.setFetchedAt(game.getFetchedAt());
+            }
+        }
 
         try {
             return gameRepository.saveAll(games);
@@ -84,6 +103,7 @@ public class GameServiceImpl implements GameService{
     }
 
     @Override
+    @Transactional
     public void deleteGameById(Long id){
         gameRepository.deleteById(id);
     }
