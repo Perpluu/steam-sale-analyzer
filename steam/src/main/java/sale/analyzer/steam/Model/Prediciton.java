@@ -12,6 +12,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -19,6 +20,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "Prediciton")
 @Data
 @NoArgsConstructor
+@AllArgsConstructor
 public class Prediciton {
 
     @Id
@@ -37,4 +39,10 @@ public class Prediciton {
 
     @Column(name = "predictedAt")
     private LocalDate predictedAt;
+
+    @Column(name = "confidence")
+    private Double confidence;
+
+    @Column(name = "reasoning", length = 1000) //for llm later
+    private String reasoning;
 }

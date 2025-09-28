@@ -1,9 +1,11 @@
 package sale.analyzer.steam.Service;
 
-import sale.analyzer.steam.Model.Games;
+import java.util.Map;
 
 public interface PredictionService {
-    Double calculatePredition(Games game);
-    String getReasoning(Games game, Double prediction);
-    Double getConfidence(Games game);
+    public Map<String, Object> predictDiscount(Long id);
+    public Map<String, Object> predictAllGames();
+    public Map<String, Object> getAnalytics();
+    public void deleteById(Long id);
+    public void deleteAllPredictions();
 }

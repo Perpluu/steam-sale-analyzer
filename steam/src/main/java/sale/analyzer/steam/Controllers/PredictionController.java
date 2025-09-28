@@ -1,59 +1,78 @@
 package sale.analyzer.steam.Controllers;
 
 import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import sale.analyzer.steam.Model.Games;
-import sale.analyzer.steam.Service.GameService;
+import sale.analyzer.steam.Model.Prediciton;
 import sale.analyzer.steam.Service.PredictionService;
 
 @RestController
 @RequestMapping("/predictions")
 public class PredictionController {
     private PredictionService predictionService;
-    private GameService gameService;
 
-    public PredictionController(PredictionService predictionService, GameService gameService){
+    public PredictionController(PredictionService predictionService){
         this.predictionService = predictionService;
-        this.gameService = gameService;
     }
 
     // EXPERIMENTATIONAL NOT FINAL
-    @PostMapping("{id}/predict")
+    @PostMapping("/{id}/predict")
     public ResponseEntity<Map<String, Object>> predictDiscount(@PathVariable Long id){
+       try {
+        Map<String, Object> discount = predictionService.predictDiscount(id);
+        return ResponseEntity.ok(discount);
+       } catch (Exception e){
+        return ResponseEntity.badRequest().body(Map.of(
+            "Error", "Prediction failed "+ e.getMessage()
+        ));
+       }
+    }
+
+    // EXPERIMENTAL NOT FINAL BATCH PREDICTION
+    @PostMapping("/predict")
+    public ResponseEntity<Map<String, Object>> predictAllGames(){
         try {
-            Optional<Games> gameOptional = gameService.getGameById(id);
-            if(gameOptional.isEmpty()){
-                return ResponseEntity.notFound().build();
-            }
+        Map<String, Object> discount = predictionService.predictAllGames();
+        return ResponseEntity.ok(discount);
+       } catch (Exception e){
+        return ResponseEntity.badRequest().body(Map.of(
+            "Error", "Batch prediction failed "+ e.getMessage()
+        ));
+       }
+    } 
 
-            Games game = gameOptional.get();
-
-            // easy algorythm no ai
-            Double prediction = predictionService.calculatePredition(game);
-            String reasoning = predictionService.getReasoning(game, prediction);
-            Double confidence = predictionService.getConfidence(game);
-
-            Map<String, Object> result = Map.of(
-                "gameId", game.getId(),
-                "name", game.getName(),
-                "currentDiscount", game.getDiscountPerc(),
-                "predictedDiscount", prediction,
-                "confidence", confidence,
-                "reasoning", reasoning
-            );
-
-            return ResponseEntity.ok(result);
+    @GetMapping("/analytics")
+    public ResponseEntity<Map<String,Object>> summarizePrediction(){
+        try {
+            Map<String, Object> analytics = predictionService.getAnalytics();
+            return ResponseEntity.ok(analytics);
         } catch (Exception e){
             return ResponseEntity.badRequest().body(Map.of(
-                "error", "prediciton failed: " + e.getMessage()
+                "error", "Analytics failed: " + e.getMessage()
             ));
         }
-    } 
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Prediciton> deleteById(@PathVariable Long id){
+        try {
+            predictionService.deleteById(id);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping()
+    public ResponseEntity<Prediciton> deleteAllPredictions(){
+        predictionService.deleteAllPredictions();
+        return ResponseEntity.noContent().build();
+    }
 }

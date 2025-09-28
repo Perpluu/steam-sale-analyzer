@@ -8,8 +8,10 @@ import sale.analyzer.steam.Model.Games;
 
 public interface GameService {
     public List<GameDTO> getAllGames();
+    public GameDTO mapToDto (Games game);
     public Optional<Games> getGameById(Long id);
     public List<Games> addGames(List<Games> games);
     public void deleteGameById(Long id);
+    public void deleteAllGames();
     public List<Games> searchGames(String query);
 }

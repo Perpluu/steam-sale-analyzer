@@ -20,6 +20,7 @@ public class GameServiceImpl implements GameService{
         this.gameRepository = gameRepository;
     }
 
+    @Override
     public GameDTO mapToDto(Games game){
         GameDTO dto = new GameDTO();
         dto.setName(game.getName());
@@ -106,5 +107,11 @@ public class GameServiceImpl implements GameService{
     @Transactional
     public void deleteGameById(Long id){
         gameRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public void deleteAllGames(){
+        gameRepository.deleteAll();
     }
 }

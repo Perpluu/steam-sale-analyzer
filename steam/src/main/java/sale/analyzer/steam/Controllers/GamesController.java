@@ -23,11 +23,9 @@ import sale.analyzer.steam.Service.GameService;
 public class GamesController {
 
     private GameService gameService;
-    // private PredictionService preditionService;
 
     public GamesController(GameService gameService){
         this.gameService = gameService;
-        // this.preditionService = preditionService;
     }
 
     @GetMapping()
@@ -36,16 +34,16 @@ public class GamesController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Optional<Games>> getGameById(@PathVariable Long id){
+    public ResponseEntity<Games> getGameById(@PathVariable Long id){
         Optional<Games> game = gameService.getGameById(id);
-        if(game != null){
-            return ResponseEntity.ok(game);
+        if(game.isPresent()){
+            return ResponseEntity.ok(game.get());
         } else {
             return ResponseEntity.notFound().build();
         }
     }
 
-    @GetMapping("search")
+    @GetMapping("/search")
     public ResponseEntity<List<Games>> searchGames(@RequestParam String query){
         return ResponseEntity.ok(gameService.searchGames(query));
     }
@@ -69,9 +67,15 @@ public class GamesController {
         }
     }
 
-    @DeleteMapping
+    @DeleteMapping("/{id}")
     public ResponseEntity<Games> deleteGameById(@PathVariable Long id){
         gameService.deleteGameById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping()
+    public ResponseEntity<Games> deleteAllGames(){
+        gameService.deleteAllGames();
         return ResponseEntity.noContent().build();
     }
 }
